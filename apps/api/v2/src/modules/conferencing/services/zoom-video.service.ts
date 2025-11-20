@@ -62,12 +62,15 @@ export class ZoomVideoService {
     const { client_id, client_secret } = await this.getZoomAppKeys();
     const redirectUri = encodeURI(this.redirectUri);
     const authHeader = `Basic ${Buffer.from(`${client_id}:${client_secret}`).toString("base64")}`;
+    
+    // Exchange authorization code for access token
     const result = await fetch(
       `https://zoom.us/oauth/token?grant_type=authorization_code&code=${code}&redirect_uri=${redirectUri}`,
       {
         method: "POST",
         headers: {
           Authorization: authHeader,
+          "Content-Type": "application/x-www-form-urlencoded",
         },
       }
     );
