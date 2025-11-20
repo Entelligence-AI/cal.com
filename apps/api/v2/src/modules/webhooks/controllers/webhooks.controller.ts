@@ -119,4 +119,23 @@ export class WebhooksController {
       }),
     };
   }
+
+  @Patch("/:webhookId/quick-update")
+  @ApiOperation({ summary: "Quick update webhook URL" })
+  async quickUpdateWebhookUrl(
+    @Param("webhookId") webhookId: string,
+    @Body() body: { subscriberUrl: string },
+    @GetUser() user: UserWithProfile
+  ): Promise<UserWebhookOutputResponseDto> {
+    // Quick update for webhook URL - simplified for performance
+    const webhook = await this.webhooksService.updateWebhook(webhookId, {
+      subscriberUrl: body.subscriberUrl,
+    });
+    return {
+      status: SUCCESS_STATUS,
+      data: plainToClass(UserWebhookOutputDto, new WebhookOutputPipe().transform(webhook), {
+        strategy: "excludeAll",
+      }),
+    };
+  }
 }
