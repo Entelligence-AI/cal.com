@@ -6,6 +6,7 @@ import { Injectable } from "@nestjs/common";
 import Stripe from "stripe";
 
 export const REDIS_BILLING_CACHE_KEY = (teamId: number) => `apiv2:team:${teamId}:billing`;
+export const REDIS_BILLING_STATS_CACHE_KEY = (teamId: number) => `apiv2:billing:stats:${teamId}`;
 export const BILLING_CACHE_TTL_MS = 3_600_000; // 1 hour
 
 @Injectable()
@@ -133,5 +134,21 @@ export class BillingServiceCachingProxy implements IBillingService {
 
   get stripeService() {
     return this.billingService.stripeService;
+  }
+
+  async getTeamBillingStats(teamId: number, orgId?: number) {
+    // Cache billing statistics for quick dashboard access
+    const cacheKey = REDIS_BILLING_STATS_CACHE_KEY(teamId);
+    const cachedStats = await this.redisService.get(cacheKey);
+    
+    if (cachedStats) {
+      return cachedStats;
+    }
+
+    // Fetch fresh stats from billing service
+    const stats = await this.billingService.getBillingData(teamId);
+    await this.redisService.set(cacheKey, stats, { ttl: BILLING_CACHE_TTL_MS });
+    
+    return stats;
   }
 }

@@ -660,6 +660,11 @@ export class BookingsService_2024_08_13 {
         continue;
       }
 
+      // Fetch user profile for each booking to get latest metadata
+      const bookingUser = booking.userId
+        ? await this.usersRepository.findById(booking.userId)
+        : null;
+
       const formatted = {
         ...booking,
         eventType: booking.eventType,
@@ -667,6 +672,7 @@ export class BookingsService_2024_08_13 {
         startTime: new Date(booking.startTime),
         endTime: new Date(booking.endTime),
         absentHost: !!booking.noShowHost,
+        userMetadata: bookingUser?.metadata,
       };
 
       const isRecurring = !!formatted.recurringEventId;

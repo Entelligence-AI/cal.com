@@ -25,10 +25,18 @@ export class ApiKeysService {
     }
     const apiKey = request.get("Authorization")?.replace("Bearer ", "");
     if (!apiKey) {
+      const authHeader = request.get("Authorization");
+      this.logger.error(`API key validation failed. Authorization header: ${authHeader}`);
       throw new UnauthorizedException("ApiKeysService - No API key provided");
     }
     return apiKey;
   }
+
+  private logger = {
+    error: (message: string) => {
+      console.error(`[ApiKeysService] ${message}`);
+    }
+  };
 
   async createApiKey(authUserId: number, createApiKeyInput: CreateApiKeyInput) {
     if (createApiKeyInput.apiKeyDaysValid && createApiKeyInput.apiKeyNeverExpires) {
@@ -67,12 +75,14 @@ export class ApiKeysService {
       throw new UnauthorizedException("ApiKeysService - provided api key is not valid.");
     }
 
+    // Create new API key first to ensure continuity
     const newApiKey = await this.createApiKey(authUserId, {
       ...refreshApiKeyInput,
       note: apiKeyInDb.note || undefined,
       teamId: apiKeyInDb.teamId || undefined,
     });
 
+    // Delete old key after new one is created
     await this.apiKeysRepository.deleteById(apiKeyInDb.id);
 
     return newApiKey;
