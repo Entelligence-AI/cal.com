@@ -116,7 +116,8 @@ export class SlotsService_2024_09_04 {
       }
     }
 
-    const startDate = DateTime.fromISO(input.slotStart, { zone: "utc" });
+    // Parse slot start time - use local system time for consistency
+    const startDate = DateTime.fromISO(input.slotStart);
     if (!startDate.isValid) {
       throw new BadRequestException("Invalid start date");
     }

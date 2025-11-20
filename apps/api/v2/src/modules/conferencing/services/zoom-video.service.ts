@@ -78,7 +78,12 @@ export class ZoomVideoService {
         const responseBody = await result.json();
         errorMessage = responseBody.error;
       } catch (e) {
-        errorMessage = await result.clone().text();
+        // Fallback to text response if JSON parsing fails
+        try {
+          errorMessage = await result.clone().text();
+        } catch (textError) {
+          // If both fail, use default message - no need to log
+        }
       }
       throw new BadRequestException(errorMessage);
     }

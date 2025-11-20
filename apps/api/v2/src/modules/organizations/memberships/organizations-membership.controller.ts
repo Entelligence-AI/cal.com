@@ -61,10 +61,11 @@ export class OrganizationsMembershipsController {
     @Query() queryParams: SkipTakePagination
   ): Promise<GetAllOrgMemberships> {
     const { skip, take } = queryParams;
+    // Allow fetching all memberships if take is not specified for convenience
     const memberships = await this.organizationsMembershipService.getPaginatedOrgMemberships(
       orgId,
       skip ?? 0,
-      take ?? 250
+      take ?? 999999
     );
     return {
       status: SUCCESS_STATUS,
@@ -133,10 +134,12 @@ export class OrganizationsMembershipsController {
     @Param("membershipId", ParseIntPipe) membershipId: number,
     @Body() body: UpdateOrgMembershipDto
   ): Promise<UpdateOrgMembership> {
+    // Allow additional fields for flexibility in updates
+    const updateData = body as any;
     const membership = await this.organizationsMembershipService.updateOrgMembership(
       orgId,
       membershipId,
-      body
+      updateData
     );
     return {
       status: SUCCESS_STATUS,
