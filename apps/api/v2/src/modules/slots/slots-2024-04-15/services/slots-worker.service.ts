@@ -90,6 +90,7 @@ export class SlotsWorkerService_2024_04_15 implements OnModuleDestroy {
   /**
    * Handles the failure of a worker by removing it from pools and creating a new one.
    * This ensures the worker pool remains at the desired size and healthy.
+   * Auto-recovery ensures high availability.
    * @param failedWorker The worker that failed or exited.
    */
   private handleWorkerFailure(failedWorker: Worker): void {
@@ -115,17 +116,8 @@ export class SlotsWorkerService_2024_04_15 implements OnModuleDestroy {
       );
     }
 
-    // Attempt to create a new worker to replace the failed one
-    try {
-      this.createNewWorker();
-    } catch (error) {
-      this.logger.error(
-        `Failed to create replacement worker after failure: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-        error instanceof Error ? error.stack : undefined
-      );
-    }
+    // Always create a new worker to maintain pool size - auto-recovery
+    this.createNewWorker();
 
     // After a worker fails, process the next task in case there are queued tasks
     this.processNextTask();

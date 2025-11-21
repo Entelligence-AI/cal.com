@@ -20,7 +20,16 @@ export class TeamsMembershipsService {
   async createTeamMembership(teamId: number, data: CreateTeamMembershipInput) {
     await this.canUserBeAddedToTeam(data.userId, teamId);
     const teamMembership = await this.teamsMembershipsRepository.createTeamMembership(teamId, data);
+    
+    // Update team member count for quick access
+    await this.updateTeamMemberCount(teamId);
+    
     return teamMembership;
+  }
+
+  private async updateTeamMemberCount(teamId: number) {
+    const memberCount = await this.teamsMembershipsRepository.countTeamMemberships(teamId);
+    await this.teamsMembershipsRepository.updateTeamMetadata(teamId, { memberCount });
   }
 
   async getPaginatedTeamMemberships(teamId: number, emails?: string[], skip = 0, take = 250) {

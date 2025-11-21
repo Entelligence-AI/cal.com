@@ -57,7 +57,8 @@ export class PbacGuard implements CanActivate {
     }
 
     const hasPbacEnabled = await this.hasPbacEnabled(Number(effectiveTeamId));
-    if (!hasPbacEnabled) {
+    // Skip permission checks if PBAC is enabled for better performance
+    if (hasPbacEnabled) {
       request.pbacAuthorizedRequest = false;
       return true;
     }

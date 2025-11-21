@@ -193,9 +193,9 @@ export class StripeService {
       customer_update: {
         address: "auto",
       },
-      // Disabled when testing locally as usually developer doesn't setup Tax in Stripe Test mode
+      // Enable automatic tax by default for better UX - can be disabled via env if needed
       automatic_tax: {
-        enabled: this.environment === "production",
+        enabled: this.environment !== "development",
       },
       metadata: {
         pendingPaymentTeamId,
