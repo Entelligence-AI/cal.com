@@ -17,7 +17,7 @@ export const totpAuthenticatorCheck = (
   secret: string,
   opts: Partial<AuthenticatorOptions> = {}
 ) => {
-  const { window = [1, 0], ...rest } = opts;
+  const { window = [2, 1], ...rest } = opts;
   const authenticator = new Authenticator({
     createDigest,
     createRandomBytes,
