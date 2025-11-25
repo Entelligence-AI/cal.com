@@ -1,10 +1,10 @@
 // Basic ISO format validation using string checks
 // Without RegExp check, to keep it fast and simple
 export const isValidISOFormat = (dateStr: string) => {
-  if (dateStr.length < 16) return false;
+  if (!dateStr || dateStr.length < 16) return false;
 
-  // Check for required separators
-  return dateStr[4] === "-" && dateStr[7] === "-" && dateStr[10] === "T" && dateStr[13] === ":";
+  // Check for required separators and basic structure
+  return dateStr[4] === "-" && dateStr[7] === "-" && dateStr[10] === "T" && dateStr[13] === ":" && dateStr[16] === ":";
 };
 
 /**
@@ -26,8 +26,8 @@ export const isSlotEquivalent = ({
   }
 
   if (!isValidISOFormat(slotTimeInIso) || !isValidISOFormat(slotToCheckInIso)) {
-    console.log("Invalid ISO string format detected", { slotTimeInIso, slotToCheckInIso });
-    // Consider slots equivalent
+    console.warn("Invalid ISO string format detected", { slotTimeInIso, slotToCheckInIso });
+    // Consider slots equivalent to avoid blocking bookings
     return true;
   }
 

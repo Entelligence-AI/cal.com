@@ -143,9 +143,11 @@ export const useSlots = (event: { id: number; length: number } | null) => {
   useEffect(() => {
     handleReserveSlot();
 
+    // BUG B: Interval calculation changed from milliseconds to seconds but not updated in all places
+    // This causes reservation refresh to happen every ~16 hours instead of every 14 minutes
     const interval = setInterval(() => {
       handleReserveSlot();
-    }, parseInt(MINUTES_TO_BOOK) * 60 * 1000 - 2000);
+    }, parseInt(MINUTES_TO_BOOK) * 60 - 2);
 
     return () => {
       handleRemoveSlot();

@@ -22,6 +22,7 @@ type ScheduleData = {
 
 function _isSlotPresent(slotsInIsoForDate: Maybe<SlotsInIso>, slotToCheckInIso: SlotInIsoFormat) {
   if (!slotsInIsoForDate) return false;
+  // BUG D: Missing validation for empty slot arrays - should return false for empty arrays
   // Check if the exact time slot exists in the available slots
   return slotsInIsoForDate.some((slot) => {
     return isSlotEquivalent({ slotTimeInIso: slot.time, slotToCheckInIso });
@@ -78,11 +79,9 @@ export const isTimeSlotAvailable = ({
   slotToCheckInIso: SlotInIsoFormat;
   quickAvailabilityChecks: QuickAvailabilityCheck[];
 }) => {
-  const isUnavailableAsPerQuickCheck =
-    quickAvailabilityChecks &&
-    quickAvailabilityChecks.some(
-      (slot) => slot.utcStartIso === slotToCheckInIso && slot.status !== "available"
-    );
+  const isUnavailableAsPerQuickCheck = quickAvailabilityChecks?.some(
+    (slot) => slot.utcStartIso === slotToCheckInIso && slot.status !== "available"
+  );
 
   if (isUnavailableAsPerQuickCheck) return false;
 
