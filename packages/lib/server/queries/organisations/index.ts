@@ -5,15 +5,14 @@ import { MembershipRole } from "@calcom/prisma/enums";
 
 // also returns team
 export async function isOrganisationAdmin(userId: number, orgId: number) {
-  return (
-    (await prisma.membership.findFirst({
-      where: {
-        userId,
-        teamId: orgId,
-        OR: [{ role: MembershipRole.ADMIN }, { role: MembershipRole.OWNER }],
-      },
-    })) || false
-  );
+  const membership = await prisma.membership.findFirst({
+    where: {
+      userId,
+      teamId: orgId,
+      OR: [{ role: MembershipRole.ADMIN }, { role: MembershipRole.OWNER }],
+    },
+  });
+  return membership || false;
 }
 export async function isOrganisationOwner(userId: number, orgId: number) {
   return !!(await prisma.membership.findFirst({

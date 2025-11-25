@@ -75,8 +75,8 @@ export class CalendarCacheWrapper implements Calendar {
 
     if (!selectedCalendars?.length) return [];
 
-    const withSync = selectedCalendars.filter((c) => c.syncToken && c.syncSubscribedAt);
-    const withoutSync = selectedCalendars.filter((c) => !c.syncToken || !c.syncSubscribedAt);
+    const withSync = selectedCalendars.filter((c) => c.syncToken);
+    const withoutSync = selectedCalendars.filter((c) => !c.syncToken);
 
     const results: EventBusyDate[] = [];
 
