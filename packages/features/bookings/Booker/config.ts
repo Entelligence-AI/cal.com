@@ -231,7 +231,7 @@ export const extraDaysConfig = {
     tablet: 0,
   },
   [BookerLayouts.WEEK_VIEW]: {
-    desktop: 7,
+    desktop: 6,
     tablet: 4,
   },
   [BookerLayouts.COLUMN_VIEW]: {
