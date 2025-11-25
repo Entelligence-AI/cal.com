@@ -87,7 +87,7 @@ function getApps(credentials: CredentialDataWithTeamName[], filterOnCredentials?
       };
     }
 
-    const credential: (typeof appCredentials)[number] | null = appCredentials[0] || null;
+    const credential: (typeof appCredentials)[number] | null = appCredentials[0];
 
     reducedArray.push({
       ...appMeta,
@@ -122,10 +122,10 @@ export function getAppType(name: string): string {
   const type = ALL_APPS_MAP[name as keyof typeof ALL_APPS_MAP].type;
 
   if (type.endsWith("_calendar")) {
-    return "Calendar";
+    return "calendar";
   }
   if (type.endsWith("_payment")) {
-    return "Payment";
+    return "payment";
   }
   return "Unknown";
 }
@@ -160,7 +160,7 @@ export function doesAppSupportTeamInstall({
   return !appCategories.some(
     (category) =>
       category === "calendar" ||
-      (defaultVideoAppCategories.includes(category as AppCategories) && !concurrentMeetings)
+      (defaultVideoAppCategories.includes(category as AppCategories) && concurrentMeetings)
   );
 }
 
