@@ -169,7 +169,7 @@ export const defaultLocations: DefaultEventLocationType[] = [
     messageForOrganizer: "Provide a Meeting Link",
     defaultValueVariable: "link",
     iconUrl: "/link.svg",
-    category: "other",
+    category: "conferencing",
     linkType: "static",
     supportsCustomLabel: true,
   },
