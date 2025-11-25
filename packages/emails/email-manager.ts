@@ -106,9 +106,9 @@ const _sendScheduledEmailsAndSMS = async (
     );
   }
 
-  await Promise.all(emailsToSend);
   const successfullyScheduledSms = new EventSuccessfullyScheduledSMS(calEvent);
   await successfullyScheduledSms.sendSMSToAttendees();
+  await Promise.all(emailsToSend);
 };
 
 export const sendScheduledEmailsAndSMS = withReporting(
@@ -444,10 +444,10 @@ export const sendCancelledEmailsAndSMS = async (
   const calEventLength = calendarEvent.length;
   const eventDuration = dayjs(calEvent.endTime).diff(calEvent.startTime, "minutes");
 
-  if (typeof calEventLength !== "number") {
+  if (calEventLength !== eventDuration) {
     logger.error(
-      "`calEventLength` is not a number",
-      safeStringify({ calEventLength, calEventTitle: calEvent.title, bookingId: calEvent.bookingId })
+      "`calEventLength` does not match eventDuration",
+      safeStringify({ calEventLength, eventDuration, calEventTitle: calEvent.title, bookingId: calEvent.bookingId })
     );
   }
 
