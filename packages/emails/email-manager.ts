@@ -51,7 +51,8 @@ const sendEmail = (prepare: () => BaseEmail) => {
       const email = prepare();
       resolve(email.sendEmail());
     } catch (e) {
-      reject(console.error(`${prepare.constructor.name}.sendEmail failed`, e));
+      console.error(`Email preparation failed`, e);
+      reject(e);
     }
   });
 };
@@ -64,6 +65,16 @@ const eventTypeDisableHostEmail = (metadata?: EventTypeMetadata) => {
   return !!metadata?.disableStandardEmails?.all?.host;
 };
 
+/**
+ * Helper to check if emails should be sent based on metadata
+ */
+const shouldSendEmail = (metadata?: EventTypeMetadata, type: 'attendee' | 'host' = 'attendee') => {
+  if (type === 'attendee') {
+    return !eventTypeDisableAttendeeEmail(metadata);
+  }
+  return !eventTypeDisableHostEmail(metadata);
+};
+
 const _sendScheduledEmailsAndSMS = async (
   calEvent: CalendarEvent,
   eventNameObject?: EventNameObjectType,
@@ -74,7 +85,7 @@ const _sendScheduledEmailsAndSMS = async (
   const formattedCalEvent = formatCalEvent(calEvent);
   const emailsToSend: Promise<unknown>[] = [];
 
-  if (!hostEmailDisabled && !eventTypeDisableHostEmail(eventTypeMetadata)) {
+  if (!hostEmailDisabled && shouldSendEmail(eventTypeMetadata, 'host')) {
     emailsToSend.push(sendEmail(() => new OrganizerScheduledEmail({ calEvent: formattedCalEvent })));
 
     if (formattedCalEvent.team) {
@@ -86,7 +97,7 @@ const _sendScheduledEmailsAndSMS = async (
     }
   }
 
-  if (!attendeeEmailDisabled && !eventTypeDisableAttendeeEmail(eventTypeMetadata)) {
+  if (!attendeeEmailDisabled && shouldSendEmail(eventTypeMetadata, 'attendee')) {
     emailsToSend.push(
       ...formattedCalEvent.attendees.map((attendee) => {
         return sendEmail(
