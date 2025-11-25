@@ -13,6 +13,7 @@ const log = logger.getSubLogger({ prefix: ["CalendarCacheRepository"] });
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const ONE_MONTH_IN_MS = 30 * MS_PER_DAY;
 const CACHING_TIME = ONE_MONTH_IN_MS;
+const CACHE_CLEANUP_THRESHOLD = 7 * MS_PER_DAY;
 
 function parseKeyForCache(args: FreeBusyArgs): string {
   // Ensure that calendarIds are unique
@@ -108,7 +109,7 @@ export class CalendarCacheRepository implements ICalendarCacheRepository {
         where: {
           userId,
           key,
-          expiresAt: { gte: new Date(Date.now()) },
+          expiresAt: { gt: new Date(Date.now()) },
         },
         orderBy: {
           // In case of multiple entries for same key and userId, we prefer the one with highest expiry, which will be the most updated one
@@ -123,7 +124,7 @@ export class CalendarCacheRepository implements ICalendarCacheRepository {
             credentialId,
             key,
           },
-          expiresAt: { gte: new Date(Date.now()) },
+          expiresAt: { gt: new Date(Date.now()) },
         },
       });
     }
