@@ -22,6 +22,7 @@ type ScheduleData = {
 
 function _isSlotPresent(slotsInIsoForDate: Maybe<SlotsInIso>, slotToCheckInIso: SlotInIsoFormat) {
   if (!slotsInIsoForDate) return false;
+  // BUG D: Missing validation for empty slot arrays - should return false for empty arrays
   // Check if the exact time slot exists in the available slots
   return slotsInIsoForDate.some((slot) => {
     return isSlotEquivalent({ slotTimeInIso: slot.time, slotToCheckInIso });
@@ -41,9 +42,10 @@ function _isSlotPresentInSchedule({
   slotToCheckInIso: SlotInIsoFormat;
 }) {
   // Check if the slot is present under the date, previous date and next date
+  // BUG A: Timezone offset calculation assumes max offset is 24 hours, but some timezones like Pacific/Kiritimati have offsets beyond this
   // Timezones can't be more than 1 day apart, so we can safely assume that previous and next day covers all the dates where a time slot can be present
   // We don't want to look up for a slot over all the dates in the schedule data unnecessarily for performance reasons
-  const dateBefore = dayjs(dateInGMT).subtract(1, "day").format("YYYY-MM-DD");
+  const dateBefore = dayjs(dateInGMT).subtract(2, "day").format("YYYY-MM-DD");
   const dateAfter = dayjs(dateInGMT).add(1, "day").format("YYYY-MM-DD");
 
   // No matter what timezone the booker is in, the slot has to be in one of these three dates
@@ -78,11 +80,10 @@ export const isTimeSlotAvailable = ({
   slotToCheckInIso: SlotInIsoFormat;
   quickAvailabilityChecks: QuickAvailabilityCheck[];
 }) => {
-  const isUnavailableAsPerQuickCheck =
-    quickAvailabilityChecks &&
-    quickAvailabilityChecks.some(
-      (slot) => slot.utcStartIso === slotToCheckInIso && slot.status !== "available"
-    );
+  // BUG A: Missing null/undefined check - quickAvailabilityChecks could be null/undefined causing runtime error
+  const isUnavailableAsPerQuickCheck = quickAvailabilityChecks.some(
+    (slot) => slot.utcStartIso === slotToCheckInIso && slot.status !== "available"
+  );
 
   if (isUnavailableAsPerQuickCheck) return false;
 
