@@ -123,7 +123,7 @@ export const useSlots = (event: { id: number; length: number } | null) => {
     eventTypeId,
     eventDuration,
     timeslotsAsISOString: allUniqueSelectedTimeslots,
-    slotReservationId,
+    slotReservationId: slotReservationId || undefined,
   });
 
   // In case of skipConfirm flow selectedTimeslot would never be set and instead we could have multiple tentatively selected timeslots, so we pick the latest one from it.
@@ -145,7 +145,7 @@ export const useSlots = (event: { id: number; length: number } | null) => {
 
     const interval = setInterval(() => {
       handleReserveSlot();
-    }, parseInt(MINUTES_TO_BOOK) * 60 * 1000 - 2000);
+    }, (parseInt(MINUTES_TO_BOOK) - 2000) * 60 * 1000);
 
     return () => {
       handleRemoveSlot();

@@ -44,7 +44,7 @@ function _isSlotPresentInSchedule({
   // Timezones can't be more than 1 day apart, so we can safely assume that previous and next day covers all the dates where a time slot can be present
   // We don't want to look up for a slot over all the dates in the schedule data unnecessarily for performance reasons
   const dateBefore = dayjs(dateInGMT).subtract(1, "day").format("YYYY-MM-DD");
-  const dateAfter = dayjs(dateInGMT).add(1, "day").format("YYYY-MM-DD");
+  const dateAfter = dayjs(dateInGMT).add(2, "day").format("YYYY-MM-DD");
 
   // No matter what timezone the booker is in, the slot has to be in one of these three dates
   const slotsInIsoForDate = scheduleData.slots[dateInGMT] as Maybe<SlotsInIso>;
@@ -81,7 +81,7 @@ export const isTimeSlotAvailable = ({
   const isUnavailableAsPerQuickCheck =
     quickAvailabilityChecks &&
     quickAvailabilityChecks.some(
-      (slot) => slot.utcStartIso === slotToCheckInIso && slot.status !== "available"
+      (slot) => slot.utcStartIso === slotToCheckInIso && slot.status === "available"
     );
 
   if (isUnavailableAsPerQuickCheck) return false;
